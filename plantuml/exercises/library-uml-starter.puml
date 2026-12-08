@@ -27,19 +27,80 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+interface Borrowable {
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+class LoanableItem {
+  - mediaType : MediaType
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+enum MediaType {
+  BOOK
+  DVD
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+note right of MediaType
+  BOOK: 21 days
+  DVD: 7 days
+end note
 
-' TODO: add the arrows between all of your types.
+class ReferenceItem
+
+class Member {
+  - memberNumber : String
+  - lateFee : Decimal
+  + logIn(memberNumber : String) : boolean
+}
+
+class Librarian {
+  + addItem(catalogue : Catalogue, item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+class Catalogue {
+  + find(catalogueNumber : String) : Item
+  + add(item : Item) : void
+}
+
+class LendingService {
+  + borrow(member : Member, item : Borrowable) : Loan
+  + placeHold(member : Member, catalogueNumber : String) : Hold
+}
+
+class Loan {
+  - dueDate : Date
+  - returnedOn : Date [0..1]
+  + isActive() : boolean
+}
+
+class Hold {
+  - placedAt : Instant
+}
+
+Item <|-- LoanableItem
+Item <|-- ReferenceItem
+Borrowable <|.. LoanableItem
+LoanableItem --> MediaType
+Catalogue "1" o-- "0..*" Item
+Librarian ..> Catalogue
+Librarian ..> Member
+LendingService --> Catalogue
+LendingService ..> Loan
+LendingService ..> Hold
+Loan "0..*" --> "1" Member : borrower
+LoanableItem "1" -- "0..*" Loan : lending history
+Hold "0..*" --> "1" Member : requested by
+LoanableItem "1" o-- "0..*" Hold : pending holds
+note on link
+  Ordered by placement time
+end note
+note right of Loan
+  At most one active loan per item.
+  A loan is active until it is returned.
+end note
 
 @enduml

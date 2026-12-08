@@ -1,0 +1,158 @@
+CSC207 exercise answers
+=======================
+
+Open the extracted 207-course-notes folder as a Maven project. In IntelliJ,
+enable the exercises profile in the Maven tool window and reload the project.
+From the command line, run these commands in the repository root:
+
+    mvn -P exercises test
+    mvn -P exercises -pl exercises/ex05-cleanup checkstyle:check
+
+Java solution guide
+-------------------
+
+01. Odd sum starts at index 1 and advances by two. The indices determine
+    which values count.
+02. First letters splits the phrase into words and appends one character from
+    each word to a StringBuilder.
+03. addInPlace changes the shared array. addCopy clones it first, then reuses
+    addInPlace on the clone.
+04. Remainder by 10 extracts a digit and division by 10 removes it. Taking the
+    absolute value of each digit also handles Integer.MIN_VALUE.
+05. Rectangle keeps the same calculations, simplifies the area comparison,
+    and documents its public methods.
+06. The int overload saves the old seed before updating it. The char overload
+    reuses that update. The static String overload sums character values.
+07. Point uses both coordinates for equality and hashing. Equal points must
+    have equal hash codes.
+08. Word compares lengths. Equal lengths compare as zero.
+09. Each Robot saves the current shared count as its ID before incrementing it.
+10. A click updates the counter and label. The registration form uses a grid
+    for the fields and a centered button panel below. The chapter's button
+    example also clears both fields when Cancel is clicked.
+11. Load one row at a time. Parent i points to children i and i+1, so adjacent
+    parents share the same child. retrieve follows the supplied left/right path.
+12. Use this.name to reach the field, clone each inner array, and compare
+    boxed integers by value.
+13. Box stores a T. The Comparable bound lets max compare two values of T.
+14. Each call to iterator creates its own cursor. next throws
+    NoSuchElementException after the last day.
+15. Manager stores an IWorker supplied by the caller. A new worker
+    implementation can be used without editing Manager.
+16. Navigator delegates to its current DirectionGenerator. Switching the
+    strategy changes the directions without changing Navigator's logic.
+17. Temperature stores Celsius internally and exposes two named factories.
+    OrderSummary computes the subtotal and premium count in separate passes,
+    names its pricing constants, and extracts report formatting.
+18. String.matches checks a whole input. Matcher.find searches through a
+    passage, group(1) retrieves the course number, and replaceAll masks emails.
+
+Chapter 3. UML and Java
+-----------------------
+
+Q1. Account is abstract, with a protected double balance, a public
+Account(double) constructor, a public void deposit(double), and an abstract
+public boolean withdraw(double). ChequingAccount extends Account, adds a
+private double overdraftLimit, and implements withdraw. SavingsAccount
+extends Account and implements InterestBearing. It adds a private double
+rate and implements withdraw and public void addInterest(). InterestBearing
+declares void addInterest(). Both subclass constructors call super(balance).
+
+Q2. Vehicle is the abstract superclass of Car. ElectricCar extends Car and
+implements Chargeable. See plantuml/exercises/vehicles-uml-starter.puml.
+
+Chapter 8. Program specification
+---------------------------------
+
+Q1. Library noun–verb analysis
+
+Nouns from the specification include library, members, items, title,
+catalogue number, books, weeks, DVDs, reference-only items, member number,
+hold, loan, librarians, catalogue, and late fee.
+
+Keep Member, Item, Librarian, Catalogue, Hold, and Loan as classes. Use
+LoanableItem and ReferenceItem as Item subclasses. Model a book or DVD as a
+MediaType on LoanableItem, since the stated difference is the loan period.
+Weeks and reference-only are duration and category concepts respectively.
+Title, catalogue number, member number, and late fee are stored values.
+The library names the domain and its lending behavior is represented by
+LendingService. Member and Librarian have distinct responsibilities and
+the specification supplies no shared data or operations to extract.
+
+- Borrow items: LendingService creates a Loan for a Member and a Borrowable.
+  Loan records its due date and whether it has been returned.
+- Identify items: Item holds its title and number. Catalogue looks items up
+  by number and rejects duplicate numbers when adding items.
+- Apply loan periods: LoanableItem returns 21 days for a book and 7 for a DVD.
+  ReferenceItem inherits the item details and has no Borrowable operations.
+- Log in: Member identifies the account using its member number.
+- Place a hold: LendingService verifies the item is on loan and adds a Hold
+  associated with the requesting Member. The item keeps pending holds in
+  placement order.
+- Add items and waive fees: Librarian delegates additions to Catalogue and
+  clears the selected Member's fee.
+
+The class diagram is plantuml/exercises/library-uml-starter.puml.
+
+Q2. Hold walk-through
+
+1. The signed-in Member asks LendingService to place a hold using a catalogue
+   number. LendingService asks Catalogue to look up the Item.
+2. LendingService checks that the item is loanable and asks it whether it is
+   on loan. LoanableItem checks for a Loan with no return date. A reference
+   item or an available item fails the hold condition.
+3. LendingService creates a Hold for the Member and appends it to the item's
+   queue. It confirms the placement. A rejected request adds no hold.
+
+LoanableItem can answer from its associated loans, which makes local checks
+simple, but it needs access to loan records. LendingService could instead
+query a central registry of active loans. That can make cross-item lending
+queries easier, but availability checks would depend on that registry. The
+diagram uses the first approach and derives status from the loan records.
+
+Q3. Use case: Reserve a study room
+
+Primary actor: student.
+Preconditions: The student is signed in and has selected a room, date, and
+time slot.
+Trigger: The student submits the reservation request.
+Success outcome: The requested slot is booked for the student and the
+system displays confirmation.
+
+1. The student submits the selected room and time.
+2. The system checks that the slot is available and reserves it as one
+   operation so simultaneous requests cannot both succeed.
+3. The system confirms the room, date, and time to the student.
+
+Extension 2a. Another student has booked the slot. The system says the slot
+is unavailable and lets the student choose another. This request creates
+no reservation.
+Extension 2b. The selected time has passed by the time the student submits.
+The system asks the student to choose a future time. This request creates
+no reservation.
+
+Chapter 9. SOLID prompts
+------------------------
+
+Calling the superclass constructor initializes the base state that a subtype
+needs to uphold its contract. Liskov substitution also requires compatible
+behavior after construction. Bounded generics can support Open/Closed design
+by making one algorithm work with additional types that satisfy the bound.
+Private fields protect invariants. Interface-typed references support
+Dependency Inversion when high-level code depends on the interface, as in
+Manager and IWorker.
+
+Report mixes generating content with file output and email delivery, so it
+has several reasons to change. Keep generation in Report and put the two
+delivery operations in separate classes. A ReportOutput interface can let a
+caller choose a delivery method through a shared contract.
+
+Chapter 12. Design pattern reflection
+-------------------------------------
+
+Strategy follows Open/Closed by allowing new algorithms through the same
+interface and Dependency Inversion by letting the caller use that interface.
+Observer separates subject state from listener behavior and lets a subject
+depend on a listener interface. A factory can centralize construction so
+callers depend on the product contract. A factory that hard-codes every
+possible product can still need edits when a new product is introduced.
